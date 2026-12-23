@@ -6,3 +6,55 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum Role {
+  ADMIN
+  BRAND_OWNER
+  CUSTOMER
+}
+
+model User {
+  id              String         @id @default(uuid()) @db.Uuid()
+  name            String
+  email           String         @unique
+  passwordHash    String
+  role            Role           @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  //brands          Brand[]
+  //addresses       Address[]
+  //cart            Cart[]
+  //orders          Order[]
+  //checkouts       Checkout[]
+  refreshTokens   RefreshToken[]
+  emailCodes      EmailCode[]
+  //orderEvents     OrderEvent[]
+  //reviewedBrands  Brand[]        @relation("BrandReviewer")
+}
+
+model EmailCode {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consumedAt])
+}
+
+model RefreshToken {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  tokenHash      String    @unique
+  replacedByHash String?
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

@@ -11,7 +11,9 @@ const envSchema = z.object({
     JWT_ACCESS_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     CORS_ORIGINS: z.string().default('*'),
-    AUTH_RATE_LIMIT: z.coerce.number().int().min(1).max(10_000).default(20)
+    AUTH_RATE_LIMIT: z.coerce.number().int().min(1).max(10_000).default(20),
+    SALT_ROUNDS: z.coerce.number().int().min(8).max(15).default(12),
+
 });
 
 const parsed = envSchema.safeParse(process.env);// بيختبر البروسيسس دون اي ان في علي السكيما اشوف القيم مطابقه للسكيما ولا لا وبترجع ترو او فولس 

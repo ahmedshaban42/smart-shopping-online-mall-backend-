@@ -1,4 +1,4 @@
-import type { Pagination } from '../Validators/common-validation-schema';
+import type { Pagination } from './common_validation-schema';
 
 export type { Pagination };
 

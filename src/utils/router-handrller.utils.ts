@@ -9,6 +9,10 @@ const authlimit = rateLimit({
     limit: env.AUTH_RATE_LIMIT,
     standardHeaders: true,
     legacyHeaders: false,
+    keyGenerator:(req)=>{
+        const email = typeof req.body?.email === 'string' ? req.body.email.toLowerCase().trim() : ''
+        return email ? `auth|${email}` : `ip|${req.ip}`
+    },
     message: { error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts, try again later' } },
 });
 

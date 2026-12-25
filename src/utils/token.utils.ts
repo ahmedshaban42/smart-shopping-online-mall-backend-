@@ -1,7 +1,7 @@
 import  jwt  from "jsonwebtoken";
 import { AccessTokenPayload } from "../types/types";
 import { env } from "../config/env";
-import { Role } from "@prisma/client";
+import type { Role } from "@prisma/client";
 import { AppError } from "./app-error.utils";
 import {createHash , randomBytes , randomInt }from 'node:crypto'
 

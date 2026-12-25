@@ -49,7 +49,7 @@ class AuthenticationUserService{
 
         const user = await prisma.user.upsert({
             where: { email: input.email },
-            update: { name: input.name, role },
+            update: { name: input.name, role , passwordHash},
             create: { name: input.name, email: input.email, passwordHash, role },
         })
 
@@ -79,11 +79,8 @@ class AuthenticationUserService{
 
     async resendCode(email:string):Promise<void>{
         const user=await prisma.user.findUnique({where:{email}})
-        if(!user) {
-            throw AppError.notFound(ERROR_CODES.USER_NOT_FOUND,'user not found')
-        }
-        if(user.emailVerifiedAt){
-            throw AppError.conflict(ERROR_CODES.ALREADY_VERIFIED,'This email is already verified')
+        if(!user || user.emailVerifiedAt) {
+            return
         }
         await this.issueEmailCode(user.id,email)
     }

@@ -31,6 +31,7 @@ model User {
   emailCodes      EmailCode[]
   //orderEvents     OrderEvent[]
   //reviewedBrands  Brand[]        @relation("BrandReviewer")
+  tokenVersion    Int            @default(0)
 }
 
 model EmailCode {

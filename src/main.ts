@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { connection, prisma } from './DB/conection';
+import routerhandellar from './utils/router-handrller.utils';
 
 const bootstrab = (): void => {
     const app = express();
@@ -26,6 +27,7 @@ const bootstrab = (): void => {
 
     connection()
         .then(() => {
+            routerhandellar(app)
             const server = app.listen(env.PORT, () => {
                 console.info(`Server listening on port ${env.PORT} (${env.NODE_ENV})`);
             });

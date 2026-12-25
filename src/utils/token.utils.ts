@@ -1,5 +1,5 @@
 import  jwt  from "jsonwebtoken";
-import { AccessTokenPayload } from "../types/express";
+import { AccessTokenPayload } from "../types/types";
 import { env } from "../config/env";
 import { Role } from "@prisma/client";
 import { AppError } from "./app-error.utils";
@@ -21,10 +21,15 @@ export function verifyAccessToken(token:string):AccessTokenPayload{
         if(typeof decoded==='string' || !decoded.sub){
             throw new Error('malformed token')
         }
+        const tv = (decoded as { tv?: number }).tv
+        if (typeof tv !== 'number') {
+            throw new Error('missing token version')
+        }
         return {
             sub:String(decoded.sub),
             role:(decoded as {role:Role}).role,
-            email:(decoded as {email:string}).email
+            email:(decoded as {email:string}).email,
+            tv
         }
     }catch {
     throw AppError.unauthorized('INVALID_TOKEN', 'Invalid or expired access token');

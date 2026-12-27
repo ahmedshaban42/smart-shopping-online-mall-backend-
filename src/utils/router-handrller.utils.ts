@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import {env}from '../config/env'
 import { globalErrorHandler,notFoundHandler } from "../Middleware/error-handeller.middleware";
 import authRouter from "../modules/auth/auth.routes";
@@ -11,7 +11,7 @@ const authlimit = rateLimit({
     legacyHeaders: false,
     keyGenerator:(req)=>{
         const email = typeof req.body?.email === 'string' ? req.body.email.toLowerCase().trim() : ''
-        return email ? `auth|${email}` : `ip|${req.ip}`
+        return email ? `auth|${email}` : `ip|${ipKeyGenerator(req.ip ?? '')}`
     },
     message: { error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts, try again later' } },
 });

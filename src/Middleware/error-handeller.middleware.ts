@@ -50,7 +50,13 @@ export const globalErrorHandler = (
         res.status(422).json(body);
         return;
     }
-
+    if (err instanceof SyntaxError && 'body' in err) {
+        const body: ErrorBody = {
+            error: { code: 'INVALID_JSON', message: 'Invalid JSON body' },
+        };
+        res.status(400).json(body);
+        return;
+    }
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
         if (err.code === 'P2002') {
             const body: ErrorBody = {

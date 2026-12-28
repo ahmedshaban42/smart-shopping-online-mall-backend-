@@ -1,0 +1,43 @@
+import z from "zod";
+
+const parseUrl = (value: string): URL | null => {
+    try {
+        return new URL(value);
+    } catch {
+        return null;
+    }
+};
+
+
+const httpUrl = (max: number) =>
+    z.string()
+        .trim()
+        .max(max)
+        .url()
+        .refine(
+            (value) => ['http:', 'https:'].includes(parseUrl(value)?.protocol ?? ''),
+            'Link must start with http:// or https://'
+        );
+
+export const facebookPageSchema = httpUrl(300).refine((value) => {
+    const url = parseUrl(value);
+    if (!url) return false;
+    const isFacebook = url.hostname === 'facebook.com' || url.hostname.endsWith('.facebook.com');
+    return isFacebook && url.pathname !== '/';
+}, 'Send a facebook.com page link');
+
+export const createBrandSchema = z.object({
+    name: z.string().trim().min(2).max(60),
+    logo: httpUrl(500), // هيتشال في خطوة اللوجو
+    description: z.string().trim().min(20).max(1000),
+    contactPhone: z.string().trim().min(8).max(20),
+    address: z.string().trim().min(5).max(300),
+    city: z.string().trim().min(2).max(100),
+
+    contactEmail: z.string().trim().email().max(120).optional(),
+    facebookUrl: facebookPageSchema.optional(),
+    instagramUrl: httpUrl(300).optional(),
+    proofFacebookUrl: facebookPageSchema.optional(),
+});
+
+export type CreateBrandInput = z.infer<typeof createBrandSchema>;

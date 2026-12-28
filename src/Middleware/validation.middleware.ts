@@ -10,14 +10,8 @@ type Source = 'body' | 'query' | 'params';
         const result = schema.safeParse(req[source]);
 
         if (!result.success) {
-        res.status(422).json({
-            error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Invalid input',
-            details: result.error.flatten().fieldErrors,
-            },
-        });
-        return;
+            next(result.error);
+            return;
         }
 
         // req.query is read-only in Express 5, so only the body is replaced here.
@@ -25,3 +19,7 @@ type Source = 'body' | 'query' | 'params';
         next();
     };
     };
+
+
+
+    

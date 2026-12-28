@@ -13,6 +13,12 @@ enum Role {
   CUSTOMER
 }
 
+enum BrandStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id              String         @id @default(uuid()) @db.Uuid()
   name            String
@@ -22,7 +28,7 @@ model User {
   emailVerifiedAt DateTime?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
-  //brands          Brand[]
+  brands          Brand[]        @relation("Brandowner")
   //addresses       Address[]
   //cart            Cart[]
   //orders          Order[]
@@ -30,7 +36,7 @@ model User {
   refreshTokens   RefreshToken[]
   emailCodes      EmailCode[]
   //orderEvents     OrderEvent[]
-  //reviewedBrands  Brand[]        @relation("BrandReviewer")
+  reviewedBrands  Brand[]        @relation("BrandReviewer")
   tokenVersion    Int            @default(0)
 }
 
@@ -58,4 +64,57 @@ model RefreshToken {
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model Brand {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+
+  // Basic Information
+  name        String  @unique
+  slug        String  @unique
+  description String? @db.VarChar(1000)
+  logo        String?
+
+  // Contact Information
+  contactPhone String?
+  contactEmail String?
+  facebookUrl  String?
+  instagramUrl String?
+
+  // Location
+  address String?
+  city    String?
+
+  // Ownership Proof
+  proofImageUrl    String?
+  proofFacebookUrl String?
+
+  // Admin Review
+  status          BrandStatus @default(PENDING)
+  rejectionReason String?
+  reviewedById    String?     @db.Uuid
+  reviewedAt      DateTime?
+
+  // Subscription
+  subscriptionStartedAt DateTime?
+  subscriptionEndsAt    DateTime?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  owner      User  @relation("Brandowner", fields: [ownerId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("BrandReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  // Future Relations
+  // categories Category[]
+  // products   Product[]
+  // orders     Order[]
+
+  // Indexes
+  @@index([status, createdAt])
+  @@index([ownerId])
+  @@index([subscriptionEndsAt])
 }

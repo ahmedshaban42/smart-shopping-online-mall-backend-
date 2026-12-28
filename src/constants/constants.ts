@@ -6,7 +6,7 @@ export const ERROR_CODES = {
     VALIDATION_ERROR: 'VALIDATION_ERROR',
     INTERNAL_ERROR: 'INTERNAL_ERROR',
     STILL_IN_USE: 'STILL_IN_USE',
-    INVALID_PARAM:'invalid_param',
+    INVALID_PARAM:'INVALID_PARAM',
     EMAIL_TAKEN:'EMAIL_TAKEN',
     ALREADY_VERIFIED:'ALREADY_VERIFIED',
     INVALID_CODE:"INVALID_CODE",
@@ -19,10 +19,44 @@ export const ERROR_CODES = {
     MISSING_TOKEN:"MISSING_TOKEN",
     INVALID_TOKEN:"INVALID_TOKEN",
     TOKEN_REVOKED:"TOKEN_REVOKED",
-    FORBIDDEN:'FORBIDDEN'
+    FORBIDDEN:'FORBIDDEN',
+    INVALID_BRAND_ID:'INVALID_BRAND_ID',
+    MISSING_BRAND_CONTEXT:'MISSING_BRAND_CONTEXT',
+    BRAND_NOT_FOUND:'BRAND_NOT_FOUND',
+    BRAND_NOT_APPROVED:'BRAND_NOT_APPROVED',
+    BRAND_NOT_REJECTED:'BRAND_NOT_REJECTED',
+    BRAND_NOT_AVAILABLE:'BRAND_NOT_AVAILABLE',
+    PROOF_REQUIRED:'PROOF_REQUIRED',
+    ALREADY_APPROVED:'ALREADY_APPROVED',
+    ALREADY_REJECTED:'ALREADY_REJECTED',
+    SUBSCRIPTION_ALREADY_ACTIVE:'SUBSCRIPTION_ALREADY_ACTIVE',
+    INVALID_FILE_TYPE:'INVALID_FILE_TYPE',
+    UPLOAD_FAILED:'UPLOAD_FAILED'
 } as const;
 
 
 export const CODE_TTL_MINUTES = 15;
 export const MAX_CODE_ATTEMPTS = 5;
 export const DUMMY_HASH = '$2b$12$VrcdIq7bIZZpv52IMfwJpuSXH.o7aNLj2o0IuJwCwr5xqDeLMpNNC';
+
+export const SUBSCRIPTION_DAYS = 30;
+
+export const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+export const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+export const IMAGE_SIGNATURES = [
+    {
+        ext: '.jpg',
+        matches: (b: Buffer) => b.subarray(0, 3).toString('hex') === 'ffd8ff',
+    },
+    {
+        ext: '.png',
+        matches: (b: Buffer) => b.subarray(0, 8).toString('hex') === '89504e470d0a1a0a',
+    },
+    {
+        ext: '.webp',
+        matches: (b: Buffer) =>
+            b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP',
+    },
+];

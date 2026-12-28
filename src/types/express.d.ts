@@ -1,4 +1,4 @@
-import  { Role } from '@prisma/client';
+import  {BrandStatus, Role } from '@prisma/client';
 
 
 
@@ -10,8 +10,13 @@ declare global {
         email:string,
         role:Role
       },
-
+      brand?: {
+        id: string;
+        name: string;
+        slug: string;
+        status: BrandStatus;
+      }
     }
   }
 }
-export{}
+export{} 

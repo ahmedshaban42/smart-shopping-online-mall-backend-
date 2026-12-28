@@ -26,11 +26,20 @@ export const facebookPageSchema = httpUrl(300).refine((value) => {
     return isFacebook && url.pathname !== '/';
 }, 'Send a facebook.com page link');
 
+
+const phoneSchema = z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/[\s\-()]/g, ''))
+    .pipe(z.string().regex(/^\+?\d{8,15}$/, 'Send a valid phone number'));
+
+
+
 export const createBrandSchema = z.object({
     name: z.string().trim().min(2).max(60),
     logo: httpUrl(500), // هيتشال في خطوة اللوجو
     description: z.string().trim().min(20).max(1000),
-    contactPhone: z.string().trim().min(8).max(20),
+    contactPhone:phoneSchema,
     address: z.string().trim().min(5).max(300),
     city: z.string().trim().min(2).max(100),
 

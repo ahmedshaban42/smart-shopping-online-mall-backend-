@@ -3,27 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
-import { ALLOWED_TYPES, ERROR_CODES  , MAX_FILE_SIZE ,  IMAGE_SIGNATURES} from '../constants/constants';
+import { ERROR_CODES } from '../constants/constants';
 import { AppError } from '../utils/app-error.utils';
-
+import {MAX_FILE_SIZE,IMAGE_SIGNATURES}from '../constants/constants'
 /** Where the proof photos land. Served as /uploads/<file> by main.ts. */
 export const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 
-
 const proofUpload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_FILE_SIZE, files: 1, fields: 20 },
-    fileFilter: (_req, file, done) => {
-        // Quick pre-check only; the real check runs on the file bytes
-        if (!ALLOWED_TYPES.has(file.mimetype)) {
-            done(AppError.unprocessable(ERROR_CODES.INVALID_FILE_TYPE, 'Upload a JPG, PNG or WebP photo'));
-            return;
-        }
-        done(null, true);
-    },
 }).single('proofImage');
 
 async function saveImage(file: Express.Multer.File): Promise<void> {

@@ -7,18 +7,27 @@ import { validationMW } from "../../Middleware/validation.middleware";
 import { createBrandSchema } from "./brand.schema";
 import { brandOwnerController, BrandOwnerController } from "./brand-owner.controller";
 import { cleanupUploadMW } from '../../Middleware/cleaneupUpload.middleware';
+import { rateLimit } from 'express-rate-limit';
 
+const uploadLimit = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: { code: 'TOO_MANY_UPLOADS', message: 'Too many uploads, try again later' } },
+})
 const brandOwnerRouter=Router()
 
 
 
 
 brandOwnerRouter.post('/create-own-brand',
-    errorHandler(authenticationMiddleware()),
-    errorHandler(authorizationMiddleware(Role.BRAND_OWNER)),
-    errorHandler(proofUploadMW),
-    errorHandler(validationMW(createBrandSchema)),
-    errorHandler(brandOwnerController.create),
+    authenticationMiddleware(),
+    authorizationMiddleware(Role.BRAND_OWNER),
+    uploadLimit,
+    proofUploadMW,
+    validationMW(createBrandSchema),
+    brandOwnerController.create,
     cleanupUploadMW
 )
 

@@ -28,7 +28,7 @@ export const authenticationMiddleware=():RequestHandler=>{
                 return
             }
             if(user.tokenVersion !== paylod.tv){
-                next(AppError.unauthorized('TOKEN_REVOKED', 'Session is no longer valid, please sign in again'));
+                next(AppError.unauthorized(ERROR_CODES.TOKEN_REVOKED, 'Session is no longer valid, please sign in again'));
                 return;
             }
             req.user={id:user.id,email:user.email,role:user.role}

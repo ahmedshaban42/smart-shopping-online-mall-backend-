@@ -9,7 +9,9 @@ import { UPLOAD_DIR } from './Middleware/upload.middleware';
 const bootstrab = (): void => {
     const app = express();
 
-    app.set('trust proxy', 1);
+    if (env.NODE_ENV === 'production') {
+        app.set('trust proxy', 1);
+    }
     app.disable('x-powered-by');
     app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
     app.use(

@@ -1,5 +1,5 @@
 import z from "zod";
-
+import { BrandStatus } from "@prisma/client";
 const parseUrl = (value: string): URL | null => {
     try {
         return new URL(value);
@@ -49,4 +49,14 @@ export const createBrandSchema = z.object({
     proofFacebookUrl: facebookPageSchema.optional(),
 });
 
+export const ownBrandsQuerySchema=z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+    status: z.nativeEnum(BrandStatus).optional(),
+})
+
+export const brandIdParamSchema = z.object({ brandId: z.string().uuid() })
+
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;
+export type OwnBrandsQuery=z.infer<typeof ownBrandsQuerySchema>
+export type brandIdParam=z.infer<typeof brandIdParamSchema>

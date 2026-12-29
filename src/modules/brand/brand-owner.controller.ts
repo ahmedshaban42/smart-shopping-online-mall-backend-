@@ -1,4 +1,3 @@
-import { User } from '@prisma/client';
 import { Request,Response } from "express"
 import { currentUser } from "../../Middleware/authentication.middleware"
 import {createBrandSchema , ownBrandsQuerySchema} from "./brand.schema"
@@ -27,7 +26,7 @@ export class BrandOwnerController{
         const user=currentUser(req)
         const Query=ownBrandsQuerySchema.parse(req.query)
         const {items , meta}=await brandService.listOwnBrands(user.id,Query)
-        res.json({date:items,meta})
+        res.json({data:items,meta})
     }
 
 
@@ -43,7 +42,6 @@ export class BrandOwnerController{
     const brand = await brandService.getmyBrand(user.id, brandId);
 
     res.status(200).json({
-        success: true,
         data: {
             brand
         }

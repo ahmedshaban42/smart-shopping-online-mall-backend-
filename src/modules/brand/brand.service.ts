@@ -1,4 +1,3 @@
-import { ALLOWED_TYPES } from './../../constants/constants';
 import { Brand , Prisma} from "@prisma/client";
 import { CreateBrandInput, OwnBrandsQuery } from "./brand.schema";
 import { ERROR_CODES } from "../../constants/constants";
@@ -8,7 +7,7 @@ import { prisma } from '../../DB/conection';
 import { BrandStatus } from "@prisma/client";
 import { paginationArgs, paginationMeta } from '../../utils/pagination.utils';
 import { isSubscriptionActive , daysLeft } from '../../config/subscription';
-import id from 'zod/v4/locales/id.js';
+
 
 const OWN_BRAND_LIST_SELECT = {
     id: true,

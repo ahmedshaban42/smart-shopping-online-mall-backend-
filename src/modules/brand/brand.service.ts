@@ -153,7 +153,7 @@ class BrandService{
                 ?BrandStatus.PENDING
                 :undefined
 
-        const updated= prisma.brand.update({
+        const updated=await prisma.brand.update({
             where:{id:brand.id},
             data:{
                 name: input.name,

@@ -31,7 +31,6 @@ const routerhandellar=(app:Express):void=>{
     app.use('/api/v1/auth',authlimit,authRouter)
     app.use('/api/v1/brand-owner',brandOwnerRouter)
 
-
     app.use(notFoundHandler)
     app.use(globalErrorHandler)
 }

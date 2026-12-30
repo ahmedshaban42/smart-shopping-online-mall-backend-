@@ -3,7 +3,7 @@ import { Router } from "express";
 import { authenticationMiddleware, authorizationMiddleware } from "../../Middleware/authentication.middleware";
 import { proofUploadMW } from "../../Middleware/upload.middleware";
 import { validationMW } from "../../Middleware/validation.middleware";
-import { brandIdParamSchema, createBrandSchema} from "./brand.schema";
+import { brandIdParamSchema, createBrandSchema, updateBrandSchema} from "./brand.schema";
 import { brandOwnerController } from "./brand-owner.controller";
 import { cleanupUploadMW } from '../../Middleware/cleaneupUpload.middleware';
 import { rateLimit } from 'express-rate-limit';
@@ -51,6 +51,16 @@ brandOwnerRouter.get(
 
 
 
+brandOwnerRouter.patch(
+    '/update-own-Brand/:brandId',
+    authenticationMiddleware(),
+    authorizationMiddleware(Role.BRAND_OWNER),
+    ownedBrandMiddleware(),
+    proofUploadMW,
+    validationMW(updateBrandSchema),
+    brandOwnerController.updateBrand,
+    cleanupUploadMW
+)
 
 
 

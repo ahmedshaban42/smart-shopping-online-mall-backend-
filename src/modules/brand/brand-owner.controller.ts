@@ -1,6 +1,7 @@
+import { User } from '@prisma/client';
 import { Request,Response } from "express"
 import { currentUser } from "../../Middleware/authentication.middleware"
-import {createBrandSchema , ownBrandsQuerySchema} from "./brand.schema"
+import {createBrandSchema , ownBrandsQuerySchema, updateBrandSchema} from "./brand.schema"
 import { brandService } from "./brand.service"
 import {uploadedFileUrl } from "../../Middleware/upload.middleware"
 import { AppError } from '../../utils/app-error.utils';
@@ -46,9 +47,25 @@ export class BrandOwnerController{
             brand
         }
     });
-};
+    };
 
 
+    updateBrand=async (req: Request, res: Response): Promise<void> =>{
+        const user=currentUser(req)
+        const brand=req.brand
+        if(!brand){
+            throw AppError.notFound(ERROR_CODES.BRAND_NOT_FOUND,'brand not found')
+        }
+        const input=updateBrandSchema.parse(req.body)
+        const updated=await brandService.updateOwnBrand(
+            user.id,
+            brand?.id,
+            input,
+            uploadedFileUrl(req.file)
+        )
+        
+        res.json({ data: updated, message: 'Brand updated.' });
+    }
 
 
 

@@ -1,5 +1,8 @@
 import z from "zod";
 import { BrandStatus } from "@prisma/client";
+import { object } from "zod/v4";
+
+
 const parseUrl = (value: string): URL | null => {
     try {
         return new URL(value);
@@ -31,9 +34,13 @@ const phoneSchema = z
     .string()
     .trim()
     .transform((value) => value.replace(/[\s\-()]/g, ''))
-    .pipe(z.string().regex(/^\+?\d{8,15}$/, 'Send a valid phone number'));
+    .pipe(z.string().regex(/^\+?\d{8,15}$/, 'Send a valid phone number'
+    ));
 
-
+const optionalBoolean=z.union([
+    z.boolean(),
+    z.enum(['true',"false"]).transform((value)=>value === 'true').optional()
+])
 
 export const createBrandSchema = z.object({
     name: z.string().trim().min(2).max(60),
@@ -57,6 +64,24 @@ export const ownBrandsQuerySchema=z.object({
 
 export const brandIdParamSchema = z.object({ brandId: z.string().uuid() })
 
+export const updateBrandSchema=z
+.object({
+    name: z.string().trim().min(2).max(60).optional(),
+    logo: z.string().trim().url().max(500).optional(),
+    description: z.string().trim().min(20).max(1000).optional(),
+    contactPhone: z.string().trim().min(8).max(20).optional(),
+    address: z.string().trim().min(5).max(300).optional(),
+    city: z.string().trim().min(2).max(100).optional(),
+
+    contactEmail: z.string().trim().email().max(120).nullish(),
+    facebookUrl: z.string().trim().url().max(300).nullish(),
+    instagramUrl: z.string().trim().url().max(300).nullish(),
+    proofFacebookUrl: facebookPageSchema.nullish(),
+    resubmit:optionalBoolean
+}).refine((value)=>Object.values(value).some((field) => field !== undefined), {message: 'Send at least one field'})
+
+
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;
 export type OwnBrandsQuery=z.infer<typeof ownBrandsQuerySchema>
 export type brandIdParam=z.infer<typeof brandIdParamSchema>
+export type UpdateBrandInput=z.infer<typeof updateBrandSchema>

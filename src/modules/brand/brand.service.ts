@@ -1,5 +1,5 @@
 import { Brand , Prisma} from "@prisma/client";
-import { CreateBrandInput, OwnBrandsQuery } from "./brand.schema";
+import { CreateBrandInput, OwnBrandsQuery, UpdateBrandInput } from "./brand.schema";
 import { ERROR_CODES } from "../../constants/constants";
 import { AppError } from "../../utils/app-error.utils";
 import { uniqueSlug } from "../../utils/slug.utils";
@@ -122,6 +122,63 @@ class BrandService{
         if (!brand) throw AppError.notFound(ERROR_CODES.BRAND_NOT_FOUND, 'Brand not found');
         return{...brand,subscription:this.subscriptionView(brand)}
     }
+
+
+    async updateOwnBrand(ownerId:string,brandId:string,input:UpdateBrandInput,proofImageUrl?:string):Promise<Brand>{
+
+        const brand=await prisma.brand.findFirst({where:{id:brandId,ownerId}})
+        if(!brand){
+            throw AppError.notFound(ERROR_CODES.BRAND_NOT_FOUND,'brand not found')
+        }
+        if(input.proofFacebookUrl === null && !proofImageUrl && !brand.proofImageUrl){
+            throw AppError.unprocessable(ERROR_CODES.PROOF_REQUIRED,'Keep one proof: a photo of the shop or a Facebook page link');
+        }
+
+        const renaming=input.name !== undefined && input.name !==brand.name
+
+        if(input.resubmit && brand.status !== BrandStatus.REJECTED){
+            throw AppError.conflict(ERROR_CODES.BRAND_NOT_REJECTED,`Only a rejected brand can be sent back for review. This one is ${brand.status}.`);
+        }
+        const slug = renaming
+            ? await uniqueSlug(input.name as string, async (candidate) => {
+                const count = await prisma.brand.count({
+                    where: { slug: candidate, id: { not: brand.id } },
+                });
+                return count > 0;
+            })
+            : undefined;
+
+        const status=
+            input.resubmit || (renaming || brand.status === BrandStatus.APPROVED)
+                ?BrandStatus.PENDING
+                :undefined
+
+        return prisma.brand.update({
+            where:{id:brand.id},
+            data:{
+                name: input.name,
+                slug,
+                logo: input.logo,
+                description: input.description,
+                contactPhone: input.contactPhone,
+                contactEmail: input.contactEmail,
+                facebookUrl: input.facebookUrl,
+                instagramUrl: input.instagramUrl,
+                address: input.address,
+                city: input.city,
+                proofFacebookUrl: input.proofFacebookUrl,
+                proofImageUrl,
+                status,
+                rejectionReason: status === BrandStatus.PENDING ? null : undefined,
+            }
+        })     
+
+
+
+
+
+    }
+
 
 
 }

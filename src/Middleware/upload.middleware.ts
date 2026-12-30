@@ -63,3 +63,10 @@ export function uploadedFileUrl(file: Express.Multer.File | undefined): string |
 export async function removeUpload(file: Express.Multer.File | undefined): Promise<void> {
     if (file?.path) await fs.promises.rm(file.path, { force: true });
 }
+
+
+/** Deletes a stored upload by the /uploads/... value kept in the database. */
+export async function removeStoredUpload(url: string | null | undefined): Promise<void> {
+    if (!url || !url.startsWith('/uploads/')) return;
+    await fs.promises.rm(path.join(UPLOAD_DIR, path.basename(url)), { force: true });
+}

@@ -7,7 +7,7 @@ import { prisma } from '../../DB/conection';
 import { BrandStatus } from "@prisma/client";
 import { paginationArgs, paginationMeta } from '../../utils/pagination.utils';
 import { isSubscriptionActive , daysLeft } from '../../config/subscription';
-
+import { removeStoredUpload } from "../../Middleware/upload.middleware";
 
 const OWN_BRAND_LIST_SELECT = {
     id: true,
@@ -149,11 +149,11 @@ class BrandService{
             : undefined;
 
         const status=
-            input.resubmit || (renaming || brand.status === BrandStatus.APPROVED)
+            input.resubmit || (renaming && brand.status === BrandStatus.APPROVED)
                 ?BrandStatus.PENDING
                 :undefined
 
-        return prisma.brand.update({
+        const updated= prisma.brand.update({
             where:{id:brand.id},
             data:{
                 name: input.name,
@@ -170,9 +170,20 @@ class BrandService{
                 proofImageUrl,
                 status,
                 rejectionReason: status === BrandStatus.PENDING ? null : undefined,
+                reviewedById: status === BrandStatus.PENDING ? null : undefined,
+                reviewedAt: status === BrandStatus.PENDING ? null : undefined,
             }
         })     
 
+        if(proofImageUrl && brand.proofImageUrl && brand.proofImageUrl !== proofImageUrl){
+            try{
+                await removeStoredUpload(brand.proofImageUrl)
+            }catch(deleteError){
+                console.error('[proof cleanup]',deleteError)
+            }
+        }
+
+        return updated
 
 
 

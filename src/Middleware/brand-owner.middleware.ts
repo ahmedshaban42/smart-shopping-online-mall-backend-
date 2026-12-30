@@ -3,7 +3,7 @@ import { prisma } from "../DB/conection";
 import { AppError } from "../utils/app-error.utils";
 import { ERROR_CODES } from "../constants/constants";
 import { currentUser } from "./authentication.middleware";
-
+import { uuidSchema } from "../utils/common_validation-schema";
 
 
 
@@ -12,7 +12,7 @@ export const ownedBrandMiddleware=():RequestHandler =>{
         try{
             const user=currentUser(req)
             const brandId = req.params.brandId;
-            if (typeof brandId !== 'string') {
+            if (typeof brandId !== 'string' || !uuidSchema.safeParse(brandId).success) {
                 throw AppError.badRequest(ERROR_CODES.INVALID_BRAND_ID,'The brand id in the path is not a valid id');
             }
             const brand=await prisma.brand.findFirst({

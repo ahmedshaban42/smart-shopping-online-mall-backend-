@@ -57,6 +57,9 @@ export class BrandOwnerController{
             throw AppError.notFound(ERROR_CODES.BRAND_NOT_FOUND,'brand not found')
         }
         const input=updateBrandSchema.parse(req.body)
+        if(!req.file && Object.keys(input).length === 0){
+            throw AppError.unprocessable(ERROR_CODES.VALIDATION_ERROR,'Send at least one field or a new proof photo')
+        }
         const updated=await brandService.updateOwnBrand(
             user.id,
             brand?.id,

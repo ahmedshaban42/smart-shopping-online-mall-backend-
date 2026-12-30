@@ -67,18 +67,18 @@ export const brandIdParamSchema = z.object({ brandId: z.string().uuid() })
 export const updateBrandSchema=z
 .object({
     name: z.string().trim().min(2).max(60).optional(),
-    logo: z.string().trim().url().max(500).optional(),
+    logo: httpUrl(500).optional(),
     description: z.string().trim().min(20).max(1000).optional(),
-    contactPhone: z.string().trim().min(8).max(20).optional(),
+    contactPhone:phoneSchema.optional(),
     address: z.string().trim().min(5).max(300).optional(),
     city: z.string().trim().min(2).max(100).optional(),
 
     contactEmail: z.string().trim().email().max(120).nullish(),
-    facebookUrl: z.string().trim().url().max(300).nullish(),
-    instagramUrl: z.string().trim().url().max(300).nullish(),
+    facebookUrl:facebookPageSchema.nullish(),
+    instagramUrl: httpUrl(300).nullish(),
     proofFacebookUrl: facebookPageSchema.nullish(),
     resubmit:optionalBoolean
-}).refine((value)=>Object.values(value).some((field) => field !== undefined), {message: 'Send at least one field'})
+})
 
 
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;

@@ -56,6 +56,7 @@ brandOwnerRouter.patch(
     authenticationMiddleware(),
     authorizationMiddleware(Role.BRAND_OWNER),
     ownedBrandMiddleware(),
+    uploadLimit,
     proofUploadMW,
     validationMW(updateBrandSchema),
     brandOwnerController.updateBrand,

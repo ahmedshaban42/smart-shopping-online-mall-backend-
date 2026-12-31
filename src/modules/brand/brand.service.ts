@@ -1,11 +1,11 @@
 import { Brand , Prisma} from "@prisma/client";
-import { CreateBrandInput, OwnBrandsQuery, UpdateBrandInput } from "./brand.schema";
+import { CreateBrandInput, OwnBrandsQuery, UpdateBrandInput,ListBrandsQuery } from "./brand.schema";
 import { ERROR_CODES } from "../../constants/constants";
 import { AppError } from "../../utils/app-error.utils";
 import { uniqueSlug } from "../../utils/slug.utils";
 import { prisma } from '../../DB/conection';
 import { BrandStatus } from "@prisma/client";
-import { paginationArgs, paginationMeta } from '../../utils/pagination.utils';
+import { PageMeta, paginationArgs, paginationMeta } from '../../utils/pagination.utils';
 import { isSubscriptionActive , daysLeft } from '../../config/subscription';
 import { removeStoredUpload } from "../../Middleware/upload.middleware";
 
@@ -23,6 +23,20 @@ const OWN_BRAND_LIST_SELECT = {
     updatedAt: true,
 } satisfies Prisma.BrandSelect
 
+
+const ADMIN_BRAND_SELECT={
+    ...OWN_BRAND_LIST_SELECT,
+    description: true,
+    contactPhone: true,
+    contactEmail: true,
+    address: true,
+    proofImageUrl: true,
+    proofFacebookUrl: true,
+    reviewedById: true,
+    reviewedAt: true,
+    owner:{select:{id:true, name:true, email:true}}
+}satisfies Prisma.BrandSelect
+
 export type SubscriptionView = {
     endsAt: Date | null;
     isActive: boolean;
@@ -31,6 +45,7 @@ export type SubscriptionView = {
 };
 
 export type OwnBrandRow=Prisma.BrandGetPayload<{select:typeof OWN_BRAND_LIST_SELECT}> & {subscription:SubscriptionView}
+export type AdminBrand=Prisma.BrandGetPayload<{select:typeof ADMIN_BRAND_SELECT}>
 
 class BrandService{
     async createOwnBrand(ownerId:string,input:CreateBrandInput,proofImageUrl?:string):Promise<Brand>{
@@ -188,6 +203,23 @@ class BrandService{
 
 
 
+    }
+
+    async listBrandsForAdmin(query:ListBrandsQuery):Promise<{items:AdminBrand[],meta:PageMeta}>{
+        const where:Prisma.BrandWhereInput={}
+        if(query.status)where.status=query.status
+        if(query.q)where.name = { contains: query.q, mode: 'insensitive' };
+
+        const [items,total]=await prisma.$transaction([
+            prisma.brand.findMany({
+                where,
+                orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+                select:ADMIN_BRAND_SELECT,
+                ...paginationArgs(query)
+            }),
+            prisma.brand.count({where})
+        ])
+        return {items,meta:paginationMeta(total,query)}
     }
 
 

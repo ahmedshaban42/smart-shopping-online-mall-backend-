@@ -1,6 +1,6 @@
 import z from "zod";
 import { BrandStatus } from "@prisma/client";
-import { object } from "zod/v4";
+import { paginationSchema } from "../../utils/common_validation-schema";
 
 
 const parseUrl = (value: string): URL | null => {
@@ -81,7 +81,13 @@ export const updateBrandSchema=z
 })
 
 
+export const listBrandsQuerySchema = paginationSchema.extend({
+    status: z.nativeEnum(BrandStatus).optional(),
+    q: z.string().trim().min(1).max(60).optional(),
+});
+
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;
 export type OwnBrandsQuery=z.infer<typeof ownBrandsQuerySchema>
 export type brandIdParam=z.infer<typeof brandIdParamSchema>
 export type UpdateBrandInput=z.infer<typeof updateBrandSchema>
+export type ListBrandsQuery =z.infer<typeof listBrandsQuerySchema>

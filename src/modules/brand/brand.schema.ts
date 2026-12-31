@@ -43,7 +43,7 @@ const optionalBoolean=z.union([
 ])
 
 export const createBrandSchema = z.object({
-    name: z.string().trim().min(2).max(60),
+    name: z.string().trim().min(2).max(60).regex(/^[\p{L}\s]+$/u, 'Brand name must be letters only'),
     logo: httpUrl(500), // هيتشال في خطوة اللوجو
     description: z.string().trim().min(20).max(1000),
     contactPhone:phoneSchema,
@@ -66,7 +66,7 @@ export const brandIdParamSchema = z.object({ brandId: z.string().uuid() })
 
 export const updateBrandSchema=z
 .object({
-    name: z.string().trim().min(2).max(60).optional(),
+        name: z.string().trim().min(2).max(60).regex(/^[\p{L}\s]+$/u, 'Brand name must be letters only').optional(),
     logo: httpUrl(500).optional(),
     description: z.string().trim().min(20).max(1000).optional(),
     contactPhone:phoneSchema.optional(),
@@ -83,7 +83,7 @@ export const updateBrandSchema=z
 
 export const listBrandsQuerySchema = paginationSchema.extend({
     status: z.nativeEnum(BrandStatus).optional(),
-    q: z.string().trim().min(1).max(60).optional(),
+    q: z.string().trim().min(1).max(60).regex(/^[\p{L}\p{N}\s]+$/u, 'Search with letters and numbers only').optional()
 });
 
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;

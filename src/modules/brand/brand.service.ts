@@ -34,6 +34,8 @@ const ADMIN_BRAND_SELECT={
     proofFacebookUrl: true,
     reviewedById: true,
     reviewedAt: true,
+    facebookUrl: true,
+    instagramUrl: true,
     owner:{select:{id:true, name:true, email:true}}
 }satisfies Prisma.BrandSelect
 

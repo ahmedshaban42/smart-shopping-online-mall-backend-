@@ -9,14 +9,15 @@ export class BrandAdminController {
     listBrands=async(req:Request,res:Response,next:NextFunction):Promise<void> =>{
         const query=listBrandsQuerySchema.parse(req.query)
         const result=await brandService.listBrandsForAdmin(query)
-        res.json({data:result.items , mata:result.meta})
+        res.json({data:result.items , meta:result.meta})
     }
 
     approve =async(req:Request,res:Response,next:NextFunction):Promise<void> =>{
         const user=currentUser(req)
         const param=idParamSchema.parse(req.params)
         const brand = await brandService.approveBrand(param.id,user.id);
-        res.json({ data: brand, message: 'Brand approved. The owner can publish now.'});
+        
+        res.json({ data: brand, message: 'Brand approved. The brand page is live; products and orders open once the subscription is activated'})
     }
 }
 

@@ -222,8 +222,25 @@ class BrandService{
         return {items,meta:paginationMeta(total,query)}
     }
 
-
-
+    async approveBrand(brandId:string,adminId:string):Promise<Brand>{
+        const brand=await prisma.brand.findUnique({where:{id:brandId}})
+        if(!brand){
+            throw AppError.notFound(ERROR_CODES.BRAND_NOT_FOUND,'brand not found')
+        }
+        if(brand.status===BrandStatus.APPROVED){
+            throw AppError.conflict(ERROR_CODES.ALREADY_APPROVED,'brand is already approved')
+        }
+        return await prisma.brand.update({
+            where:{id:brandId},
+            data:{
+                status:BrandStatus.APPROVED,
+                reviewedById:adminId,
+                reviewedAt:new Date(),
+                rejectionReason:null
+            }
+        })
+    }
+    
 }
 
 export const brandService=new BrandService()

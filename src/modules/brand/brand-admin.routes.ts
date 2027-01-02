@@ -2,7 +2,7 @@ import { Router } from "express";
 import { Role } from "@prisma/client";
 import { authenticationMiddleware,authorizationMiddleware } from "../../Middleware/authentication.middleware";
 import { validationMW } from "../../Middleware/validation.middleware";
-import { listBrandsQuerySchema } from "./brand.schema";
+import { listBrandsQuerySchema , rejectBrandSchema } from "./brand.schema";
 import { brandAdminController } from "./brand-admin.controller";
 import { idParamSchema } from "../../utils/common_validation-schema";
 
@@ -31,7 +31,14 @@ brandAdminRouter.post(
 
 
 
-
+brandAdminRouter.post(
+    '/reject-admin-brand/:id',
+    authenticationMiddleware(),
+    authorizationMiddleware(Role.ADMIN),
+    validationMW(idParamSchema ,'params'),
+    validationMW(rejectBrandSchema, 'body'),
+    brandAdminController.reject
+)
 
 
 

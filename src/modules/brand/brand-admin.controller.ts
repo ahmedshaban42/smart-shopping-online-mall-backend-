@@ -1,6 +1,6 @@
 
 import {Request,Response, NextFunction } from "express";
-import { listBrandsQuerySchema } from "./brand.schema";
+import { listBrandsQuerySchema ,rejectBrandSchema} from "./brand.schema";
 import { brandService } from "./brand.service";
 import { currentUser } from "../../Middleware/authentication.middleware";
 import { idParamSchema } from "../../utils/common_validation-schema";
@@ -19,6 +19,21 @@ export class BrandAdminController {
         
         res.json({ data: brand, message: 'Brand approved. The brand page is live; products and orders open once the subscription is activated'})
     }
+
+
+
+    reject =async(req:Request,res:Response,next:NextFunction):Promise<void>=>{
+        const user=currentUser(req)
+        const input = rejectBrandSchema.parse(req.body);
+        const brand=await brandService.rejectBrand(
+            idParamSchema.parse(req.params).id,
+            user.id,
+            input.reason,
+        )
+        res.json({ data: brand, message: 'Brand rejected. The owner can fix it and send it back.' });
+    }
+
+
 }
 
 

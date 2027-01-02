@@ -242,7 +242,36 @@ class BrandService{
             }
         })
     }
-    
+
+
+
+    async rejectBrand(brandId:string,adminId:string,reason:string):Promise<Brand>{
+        const brand=await prisma.brand.findUnique({where:{id:brandId}})
+        if(!brand){
+            throw AppError.notFound(ERROR_CODES.BRAND_NOT_FOUND,'brand not found')
+        }
+        if(brand.status===BrandStatus.REJECTED){
+            throw AppError.conflict(ERROR_CODES.ALREADY_REJECTED,'brand is already rejected')
+        }
+
+        return prisma.brand.update({
+            where:{id:brandId},
+            data:{
+                status:BrandStatus.REJECTED,
+                rejectionReason: reason,
+                reviewedById: adminId,
+                reviewedAt: new Date()
+            }
+        })
+
+    }
+
+
+
+
+
+
+
 }
 
 export const brandService=new BrandService()

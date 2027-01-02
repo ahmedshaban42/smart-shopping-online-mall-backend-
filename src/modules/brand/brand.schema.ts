@@ -86,8 +86,15 @@ export const listBrandsQuerySchema = paginationSchema.extend({
     q: z.string().trim().min(1).max(60).regex(/^[\p{L}\p{N}\s'’\-]+$/u, 'Search with letters and numbers only').optional()
 });
 
+
+export const rejectBrandSchema = z.object({
+    reason: z.string().trim().min(5).max(300),
+});
+
+
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;
 export type OwnBrandsQuery=z.infer<typeof ownBrandsQuerySchema>
 export type brandIdParam=z.infer<typeof brandIdParamSchema>
 export type UpdateBrandInput=z.infer<typeof updateBrandSchema>
 export type ListBrandsQuery =z.infer<typeof listBrandsQuerySchema>
+export type RejectBrandInput = z.infer<typeof rejectBrandSchema>

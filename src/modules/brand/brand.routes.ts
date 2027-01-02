@@ -4,7 +4,7 @@ import { brandController } from "./brand.controller";
 const brandRouter=Router()
 
 brandRouter.get(
-    '/get-btands',
+    '/get-brands',
     brandController.listBrands
 )
 

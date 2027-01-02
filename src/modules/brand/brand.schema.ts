@@ -92,9 +92,14 @@ export const rejectBrandSchema = z.object({
 });
 
 
+export const publicBrandsQuerySchema=paginationSchema.extend({
+    q: z.string().trim().min(1).max(60).optional(),
+})
+
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;
 export type OwnBrandsQuery=z.infer<typeof ownBrandsQuerySchema>
 export type brandIdParam=z.infer<typeof brandIdParamSchema>
 export type UpdateBrandInput=z.infer<typeof updateBrandSchema>
 export type ListBrandsQuery =z.infer<typeof listBrandsQuerySchema>
 export type RejectBrandInput = z.infer<typeof rejectBrandSchema>
+export type PublicBrandsQuery = z.infer<typeof publicBrandsQuerySchema>;

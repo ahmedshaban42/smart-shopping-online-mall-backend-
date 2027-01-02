@@ -5,6 +5,7 @@ import { globalErrorHandler,notFoundHandler } from "../Middleware/error-handelle
 import authRouter from "../modules/auth/auth.routes";
 import brandOwnerRouter from "../modules/brand/brand-owner.routes";
 import brandAdminRouter from "../modules/brand/brand-admin.routes";
+import brandRouter from "../modules/brand/brand.routes";
 
 const authlimit = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -32,6 +33,7 @@ const routerhandellar=(app:Express):void=>{
     app.use('/api/v1/auth',authlimit,authRouter)
     app.use('/api/v1/brand-owner',brandOwnerRouter)
     app.use('/api/v1/admin',brandAdminRouter)
+    app.use('/api/v1/brands',brandRouter)
     app.use(notFoundHandler)
     app.use(globalErrorHandler)
 }

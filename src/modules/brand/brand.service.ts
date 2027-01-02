@@ -1,5 +1,5 @@
 import { Brand , Prisma} from "@prisma/client";
-import { CreateBrandInput, OwnBrandsQuery, UpdateBrandInput,ListBrandsQuery } from "./brand.schema";
+import { CreateBrandInput, OwnBrandsQuery, UpdateBrandInput,ListBrandsQuery, PublicBrandsQuery } from "./brand.schema";
 import { ERROR_CODES } from "../../constants/constants";
 import { AppError } from "../../utils/app-error.utils";
 import { uniqueSlug } from "../../utils/slug.utils";
@@ -8,6 +8,7 @@ import { BrandStatus } from "@prisma/client";
 import { PageMeta, paginationArgs, paginationMeta } from '../../utils/pagination.utils';
 import { isSubscriptionActive , daysLeft } from '../../config/subscription';
 import { removeStoredUpload } from "../../Middleware/upload.middleware";
+
 
 const OWN_BRAND_LIST_SELECT = {
     id: true,
@@ -39,6 +40,18 @@ const ADMIN_BRAND_SELECT={
     owner:{select:{id:true, name:true, email:true}}
 }satisfies Prisma.BrandSelect
 
+
+const PUBLIC_BRAND_CARD_SELECT={
+    id:true,
+    name:true,
+    logo:true,
+    slug:true,
+    description:true,
+    city:true,
+    subscriptionEndsAt:true
+}satisfies Prisma.BrandSelect
+
+
 export type SubscriptionView = {
     endsAt: Date | null;
     isActive: boolean;
@@ -48,6 +61,8 @@ export type SubscriptionView = {
 
 export type OwnBrandRow=Prisma.BrandGetPayload<{select:typeof OWN_BRAND_LIST_SELECT}> & {subscription:SubscriptionView}
 export type AdminBrand=Prisma.BrandGetPayload<{select:typeof ADMIN_BRAND_SELECT}>
+export type PublicBrandCard=Prisma.BrandGetPayload<{select:typeof PUBLIC_BRAND_CARD_SELECT}>&{acceptingOrders:boolean}
+
 
 class BrandService{
     async createOwnBrand(ownerId:string,input:CreateBrandInput,proofImageUrl?:string):Promise<Brand>{
@@ -108,8 +123,6 @@ class BrandService{
         }
     }
     
-
-
 
     private subscriptionView(brand: {
         status: BrandStatus;
@@ -264,6 +277,29 @@ class BrandService{
             }
         })
 
+    }
+
+    async listApprovedBrands(query:PublicBrandsQuery):Promise<{items:PublicBrandCard[],meta:PageMeta}>{
+        const where:Prisma.BrandWhereInput={status:BrandStatus.APPROVED}
+        if(query.q){
+            where.name={ contains: query.q, mode: 'insensitive' };
+        }
+        const [items,total]=await prisma.$transaction([
+            prisma.brand.findMany({
+                where,
+                orderBy: { name: 'asc' },
+                select:PUBLIC_BRAND_CARD_SELECT,
+                ...paginationArgs(query)
+            }),
+            prisma.brand.count({where})
+        ])
+        return{
+            items: items.map((brand) => ({
+                ...brand,
+                acceptingOrders: isSubscriptionActive(brand.subscriptionEndsAt),
+            })),
+            meta: paginationMeta(total, query),
+        };
     }
 
 
